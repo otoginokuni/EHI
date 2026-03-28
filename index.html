@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STATION-X</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================
+  A区：从显示器往外看Rez的房间
+  - 背景是你画的场景图
+  - Rez有表情差分（点击互动）
+  - 物件有hover tooltip
+  - 点击显示器区域进入B区
+============================================ -->
+<div id="zone-a" class="zone active">
+  
+  <!-- 背景场景图 — 【换成你画的图】 -->
+  <div class="a-background">
+    <!-- 占位用的渐变背景，之后替换成你的场景图 -->
+    <!-- 替换方法：把下面注释取消，换成你的图片路径 -->
+    <!-- <img src="assets/room-bg.png" alt="Rez的房间" class="a-bg-img"> -->
+  </div>
+
+  <!-- Rez本人 — 表情差分系统 -->
+  <div class="rez-character" id="rez" onclick="clickRez()">
+    <!-- 默认表情 — 【换成你画的Rez默认表情PNG】 -->
+    <div class="rez-sprite" id="rez-sprite">
+      <!-- 占位符 -->
+      <div class="rez-placeholder">
+        <div class="rez-ph-head">
+          <div class="rez-ph-antenna left"></div>
+          <div class="rez-ph-antenna right"></div>
+          <div class="rez-ph-hair"></div>
+          <div class="rez-ph-face">
+            <div class="rez-ph-glasses"></div>
+            <div class="rez-ph-eyes">
+              <span class="rez-ph-eye" id="rez-eye-l">·</span>
+              <span class="rez-ph-eye" id="rez-eye-r">·</span>
+            </div>
+            <div class="rez-ph-mouth" id="rez-mouth">—</div>
+          </div>
+        </div>
+        <div class="rez-ph-body"></div>
+      </div>
+    </div>
+
+    <!-- 对话气泡 -->
+    <div class="speech-bubble" id="speech-bubble">
+      <span id="speech-text"></span>
+    </div>
+  </div>
+
+  <!-- 可交互物件的hotspot区域 -->
+  
+  <!-- 显示器 — 点击进入B区 -->
+  <div class="hotspot hotspot-monitor" id="hotspot-monitor" onclick="enterZoneB()">
+    <div class="hotspot-glow"></div>
+    <div class="hotspot-label">▶ ENTER</div>
+  </div>
+
+  <!-- 饮料山 — 可拖拽 -->
+  <div class="hotspot hotspot-drinks" id="hotspot-drinks">
+    <div class="hotspot-tooltip">x247</div>
+  </div>
+
+  <!-- 可拖拽的饮料罐 -->
+  <div class="draggable-can" id="draggable-can" style="display:none;">
+    <div class="can-sprite">🥫</div>
+  </div>
+
+  <!-- 手办区域 -->
+  <div class="hotspot hotspot-figures" id="hotspot-figures" onclick="clickFigures()">
+    <div class="hotspot-tooltip" id="figures-tooltip">这个是限定的...你们不懂</div>
+  </div>
+
+  <!-- 纸巾盒 -->
+  <div class="hotspot hotspot-tissue" id="hotspot-tissue">
+    <div class="hotspot-tooltip">...学术研究用</div>
+  </div>
+
+  <!-- 泡面 -->
+  <div class="hotspot hotspot-noodles" id="hotspot-noodles">
+    <div class="hotspot-tooltip">地球的食物加工技术跟我们星球的不compatible</div>
+  </div>
+
+  <!-- 耳机 -->
+  <div class="hotspot hotspot-headphones" id="hotspot-headphones">
+    <div class="hotspot-tooltip">别碰我的设备</div>
+  </div>
+
+  <!-- CD专辑 -->
+  <div class="hotspot hotspot-cds" id="hotspot-cds">
+    <div class="hotspot-tooltip">这张专辑的mastering是genuinely good的</div>
+  </div>
+
+  <!-- A区提示文字 -->
+  <div class="a-hint" id="a-hint">
+    <span class="blink">_</span> click the monitor to enter <span class="blink">_</span>
+  </div>
+
+  <!-- 被砸特效 -->
+  <div class="hit-effect" id="hit-effect" style="display:none;">💥</div>
+</div>
+
+
+<!-- ============================================
+  B区：宇宙飞船操控台 + 电脑桌面
+  - 外圈是固定的操控台面板（你画的美术素材）
+  - 中间是电脑屏幕（Nova壁纸 + icon）
+  - icon点击弹出页面覆盖中间屏幕区域
+============================================ -->
+<div id="zone-b" class="zone">
+
+  <!-- 整体操控台布局 -->
+  <div class="cockpit">
+
+    <!-- ===== 顶部工具栏 ===== -->
+    <div class="panel panel-top">
+      <div class="panel-deco">
+        <span class="panel-light"></span>
+        <span class="panel-text" id="top-clock">--:--:--</span>
+        <span class="panel-light yellow"></span>
+        <span class="panel-text" data-zh="外卖: 已点" data-en="DELIVERY: ORDERED">外卖: 已点</span>
+        <span class="panel-light red"></span>
+        <span class="panel-text" data-zh="社交能力: OFFLINE" data-en="SOCIAL: OFFLINE">社交能力: OFFLINE</span>
+        <span class="panel-light"></span>
+        <span class="panel-text">Mountain Dew: <span class="blink">LOW</span></span>
+        <!-- 语言切换 -->
+        <div class="lang-switch">
+          <button class="lang-btn active" onclick="setLang('zh')">中</button>
+          <span style="color:var(--panel-border-light)">|</span>
+          <button class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 主体区域（左面板 + 中间屏幕 + 右面板） ===== -->
+    <div class="cockpit-body">
+
+      <!-- 左面板 -->
+      <div class="panel panel-left">
+        
+        <!-- 画廊面板 — 模拟绘画软件相框 -->
+        <div class="panel-section gallery-frame" id="gallery-frame" onclick="openWindow('gallery')">
+          <div class="panel-section-title">
+            <span class="panel-icon">🎨</span> IMG_VIEWER
+          </div>
+          <div class="gallery-preview">
+            <!-- 【换成你的画的缩略图】 -->
+            <div class="gallery-placeholder">
+              <span>[ GALLERY ]</span>
+              <span class="small">click to browse</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile自我介绍 — 点击展开到中间屏幕 -->
+        <div class="panel-section profile-panel clickable-panel" id="profile-panel" onclick="openWindow('profile')">
+          <div class="panel-section-title">
+            <span class="panel-icon">◈</span> PROFILE
+          </div>
+          <div class="profile-info">
+            <div class="profile-name-display">
+              <span data-zh="帝国重工" data-en="otoginokuni">帝国重工</span>
+            </div>
+            <div class="profile-detail">
+              <span data-zh="18 · he/him" data-en="18 · he/him">18 · he/him</span>
+            </div>
+            <div class="profile-bio-mini">
+              <span data-zh="点击查看更多 →" data-en="click for more →">点击查看更多 →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Link面板 -->
+        <div class="panel-section link-panel" id="link-panel">
+          <div class="panel-section-title">
+            <span class="panel-icon">⟡</span> <span data-zh="站外链接" data-en="OUTBOUND">站外链接</span>
+          </div>
+          <div class="link-list-mini">
+            <!-- 【改这里】加你的链接 -->
+            <a href="https://space.bilibili.com/" target="_blank" class="mini-link">▶ Bilibili</a>
+            <a href="https://store.steampowered.com/" target="_blank" class="mini-link">🎮 Steam</a>
+            <a href="#" target="_blank" class="mini-link">♫ Music</a>
+            <a href="https://github.com/otoginokuni" target="_blank" class="mini-link">⌨ GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 中间屏幕区域 ===== -->
+      <div class="screen-area" id="screen-area">
+        
+        <!-- 壁纸层 — Nova -->
+        <div class="wallpaper" id="wallpaper">
+          <!-- 【换成你画的Nova壁纸】 -->
+          <!-- <img src="assets/nova-wallpaper.png" alt="Nova" class="wallpaper-img"> -->
+          <div class="wallpaper-placeholder">
+            <div class="nova-silhouette">
+              <div class="nova-text">ノーヴァ</div>
+              <div class="nova-sub">「銀匣回路」</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 桌面icon层 -->
+        <div class="desktop-icons" id="desktop-icons">
+          <div class="desktop-icon" onclick="openWindow('blog')">
+            <div class="icon-img">📝</div>
+            <div class="icon-label">blog</div>
+          </div>
+          <div class="desktop-icon" onclick="openWindow('lore')">
+            <div class="icon-img">📂</div>
+            <div class="icon-label">lore</div>
+          </div>
+          <div class="desktop-icon" onclick="openWindow('gal')">
+            <div class="icon-img">🎮</div>
+            <div class="icon-label">gal</div>
+          </div>
+          <div class="desktop-icon" onclick="openWindow('memo')">
+            <div class="icon-img">📋</div>
+            <div class="icon-label">memo</div>
+          </div>
+        </div>
+
+        <!-- 弹出窗口层 — icon点击后覆盖在壁纸上 -->
+        
+        <!-- Blog窗口 -->
+        <div class="popup-window" id="window-blog" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">observation_log.txt</span>
+            <button class="window-close" onclick="closeWindow('blog')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="blog-post">
+              <div class="post-header">
+                <span class="post-date">> DATE: 2026-03-28</span>
+                <span class="post-meta">EARTH_LOCATION: sublevel_1 | SIGNAL: unstable</span>
+              </div>
+              <div class="post-title">ENTRY #001</div>
+              <div class="post-body">
+                <p>第一篇帖子写在这里。</p>
+                <p>在这里写你的内容。支持任何HTML。</p>
+              </div>
+              <div class="post-tags">
+                <span class="tag">标签1</span>
+                <span class="tag">标签2</span>
+              </div>
+            </div>
+            <!-- 加更多 blog-post 块来添加帖子 -->
+          </div>
+        </div>
+
+        <!-- 世界观窗口 -->
+        <div class="popup-window" id="window-lore" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">RESEARCH_DATABASE/</span>
+            <button class="window-close" onclick="closeWindow('lore')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="lore-nav">
+              <div class="lore-folder" onclick="showLoreDoc('overview')">📁 SPECIES/</div>
+              <div class="lore-folder" onclick="showLoreDoc('org')">📁 ORGANIZATIONS/</div>
+              <div class="lore-folder" onclick="showLoreDoc('chars')">📁 PERSONNEL/</div>
+              <div class="lore-folder" onclick="showLoreDoc('terms')">📁 TERMINOLOGY/</div>
+              <div class="lore-folder classified">📁 UNKNOWN/ [CLASSIFIED]</div>
+            </div>
+            <div class="lore-doc" id="lore-doc">
+              <p class="lore-prompt">> select a directory...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Galgame窗口 -->
+        <div class="popup-window" id="window-gal" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">kairo_teien.exe</span>
+            <button class="window-close" onclick="closeWindow('gal')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="gal-placeholder">
+              <p>> LOADING...</p>
+              <p>> 回路庭園 v0.1</p>
+              <p>> coming soon</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 备忘录窗口 -->
+        <div class="popup-window" id="window-memo" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">notes.txt</span>
+            <button class="window-close" onclick="closeWindow('memo')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="memo-content">
+              <!-- 【改这里】写你的备忘录内容 -->
+              <p class="memo-line">- 记得吃饭（可选）</p>
+              <p class="memo-line">- 画完那个commission</p>
+              <p class="memo-line">- 地球观察日志还差三天的</p>
+              <p class="memo-line done">- ̶买̶M̶o̶n̶s̶t̶e̶r̶ ̶E̶n̶e̶r̶g̶y̶ ✓</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 网站说明窗口（?按钮） -->
+        <div class="popup-window" id="window-help" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">README.txt</span>
+            <button class="window-close" onclick="closeWindow('help')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="help-content">
+              <p class="rez-voice">> ...什么，你不知道怎么用？</p>
+              <p class="rez-voice">> 这是我的电脑。你现在在我的电脑里。不要问为什么。</p>
+              <p class="rez-voice">> 中间那些图标，点了会打开东西。就这样。</p>
+              <p class="rez-voice">> 左边那个画框是我的画。别评价。</p>
+              <p class="rez-voice">> 右边那个是...通讯频道。你可以留言但我不一定回。</p>
+              <p class="rez-voice">> 想回到外面点右下角那个箭头。</p>
+              <p class="rez-voice">> ...你还在看？走吧。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 画廊弹出窗口 -->
+        <div class="popup-window" id="window-gallery" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">img_archive/</span>
+            <button class="window-close" onclick="closeWindow('gallery')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="gallery-folders">
+              <button class="folder-btn active" data-folder="all" onclick="switchGalleryFolder(this, 'all')">ALL</button>
+              <button class="folder-btn" data-folder="oc" onclick="switchGalleryFolder(this, 'oc')">OC</button>
+              <button class="folder-btn" data-folder="friends" onclick="switchGalleryFolder(this, 'friends')">FOR FRIENDS</button>
+            </div>
+            <div class="gallery-grid" id="gallery-grid">
+              <!-- 【加画】复制下面的gallery-item块 -->
+              <div class="gallery-item" data-folder="all oc" onclick="openLightbox(this)">
+                <img src="https://placehold.co/300x300/0a0e1a/00ffd5?text=Art+1" alt="Art 1">
+                <div class="gallery-item-title">示例画作 1</div>
+              </div>
+              <div class="gallery-item" data-folder="all friends" onclick="openLightbox(this)">
+                <img src="https://placehold.co/300x300/0a0e1a/ff6b9d?text=Art+2" alt="Art 2">
+                <div class="gallery-item-title">示例画作 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile窗口 -->
+        <div class="popup-window" id="window-profile" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title">about_me.txt</span>
+            <button class="window-close" onclick="closeWindow('profile')">✕</button>
+          </div>
+          <div class="window-content">
+            <div class="profile-full">
+              <!-- 头像 -->
+              <div class="profile-avatar-large">
+                <!-- 【换成你的头像图片】 -->
+                👾
+              </div>
+              <h2 class="profile-full-name">
+                <span data-zh="帝国重工" data-en="otoginokuni">帝国重工</span>
+              </h2>
+              <div class="profile-full-detail">18 · he/him</div>
+              <div class="profile-full-tagline">
+                <span data-zh="一个以为自己是外星人的存在" data-en="it was late in the evening when K. arrived">一个以为自己是外星人的存在</span>
+              </div>
+              <!-- Typology — 签名下方 -->
+              <div class="profile-typology">
+                <!-- 【改这里】填你的类型学信息 -->
+                <span class="typo-tag">INFP</span>
+                <span class="typo-tag">6w7</span>
+                <span class="typo-tag">649</span>
+                <span class="typo-tag">LEVF</span>
+                <span class="typo-tag">SLI</span>
+              </div>
+
+              <!-- 可点击的子模块列表 -->
+              <div class="profile-nav">
+                <div class="profile-nav-item active" onclick="showProfileSection(this, 'about')" data-zh="关于我" data-en="About Me">关于我</div>
+                <div class="profile-nav-item" onclick="showProfileSection(this, 'dni')" data-zh="不互动" data-en="DNI">不互动</div>
+                <div class="profile-nav-item" onclick="showProfileSection(this, 'byf')" data-zh="浏览须知" data-en="BYF">浏览须知</div>
+              </div>
+
+              <!-- 子模块内容 -->
+              <div class="profile-section-content" id="profile-section-about">
+                <p data-zh="在这里写你的自我介绍。" data-en="Write your introduction here.">在这里写你的自我介绍。</p>
+                <p data-zh="可以写好几段。" data-en="Multiple paragraphs.">可以写好几段。</p>
+              </div>
+              <div class="profile-section-content" id="profile-section-dni" style="display:none;">
+                <p data-zh="在这里写DNI list" data-en="DNI list here">在这里写DNI list</p>
+              </div>
+              <div class="profile-section-content" id="profile-section-byf" style="display:none;">
+                <p data-zh="在这里写BYF" data-en="BYF here">在这里写BYF</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 兴趣窗口 -->
+        <div class="popup-window" id="window-interests" style="display:none;">
+          <div class="window-titlebar">
+            <span class="window-title" data-zh="兴趣档案" data-en="interests.db">兴趣档案</span>
+            <button class="window-close" onclick="closeWindow('interests')">✕</button>
+          </div>
+          <div class="window-content">
+            <!-- 子模块tab -->
+            <div class="interests-tabs">
+              <button class="interest-tab active" onclick="switchInterestTab(this, 'anime')" data-zh="番剧" data-en="Anime">番剧</button>
+              <button class="interest-tab" onclick="switchInterestTab(this, 'games')" data-zh="游戏" data-en="Games">游戏</button>
+              <button class="interest-tab" onclick="switchInterestTab(this, 'books')" data-zh="书籍" data-en="Books">书籍</button>
+              <button class="interest-tab" onclick="switchInterestTab(this, 'movies')" data-zh="电影" data-en="Films">电影</button>
+              <button class="interest-tab" onclick="switchInterestTab(this, 'music')" data-zh="音乐" data-en="Music">音乐</button>
+            </div>
+            <!-- 内容区 -->
+            <div class="interest-content" id="interest-content-anime">
+              <!-- 【改这里】填你喜欢的番 -->
+              <div class="interest-item">
+                <div class="interest-item-title">Kaiba (2008)</div>
+                <div class="interest-item-desc">汤浅政明的巅峰。关于记忆和identity。</div>
+              </div>
+              <div class="interest-item">
+                <div class="interest-item-title">Serial Experiments Lain</div>
+                <div class="interest-item-desc">不需要解释。</div>
+              </div>
+            </div>
+            <div class="interest-content" id="interest-content-games" style="display:none;">
+              <!-- 【改这里】填你喜欢的游戏 -->
+              <div class="interest-item">
+                <div class="interest-item-title">示例游戏</div>
+                <div class="interest-item-desc">游戏描述</div>
+              </div>
+            </div>
+            <div class="interest-content" id="interest-content-books" style="display:none;">
+              <!-- 【改这里】填你喜欢的书 -->
+              <div class="interest-item">
+                <div class="interest-item-title">示例书籍</div>
+                <div class="interest-item-desc">书籍描述</div>
+              </div>
+            </div>
+            <div class="interest-content" id="interest-content-movies" style="display:none;">
+              <div class="interest-item">
+                <div class="interest-item-title">示例电影</div>
+                <div class="interest-item-desc">电影描述</div>
+              </div>
+            </div>
+            <div class="interest-content" id="interest-content-music" style="display:none;">
+              <div class="interest-item">
+                <div class="interest-item-title">示例音乐</div>
+                <div class="interest-item-desc">音乐描述</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- /screen-area -->
+
+      <!-- ===== 右面板 ===== -->
+      <div class="panel panel-right">
+        
+        <!-- 聊天室/留言板+Ask -->
+        <div class="panel-section chat-panel" id="chat-panel">
+          <div class="panel-section-title">
+            <span class="panel-icon">✉</span> COMM_CHANNEL
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg system">> open frequency. leave your signal.</div>
+            <div class="chat-msg">
+              <span class="chat-name">anon</span>
+              <span class="chat-time">03:24</span>
+              <span class="chat-text">示例留言</span>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-name-input" id="chat-name" placeholder="name (optional)">
+            <div class="chat-send-row">
+              <input type="text" class="chat-input" id="chat-input" placeholder="type here...">
+              <button class="chat-send" onclick="sendMessage()">▶</button>
+            </div>
+          </div>
+          <!-- Ask链接 -->
+          <a href="https://nekobox.cc/你的ID" target="_blank" class="ask-link">
+            ✉ anonymous ask →
+          </a>
+        </div>
+
+        <!-- 兴趣书架 — 点击展开到中间屏幕 -->
+        <div class="panel-section interests-shelf clickable-panel" onclick="openWindow('interests')">
+          <div class="panel-section-title">
+            <span class="panel-icon">📚</span> <span data-zh="兴趣" data-en="INTERESTS">兴趣</span>
+          </div>
+          <div class="bookshelf">
+            <div class="shelf-row">
+              <div class="shelf-book" style="background:var(--pink);width:8px;"></div>
+              <div class="shelf-book" style="background:var(--blue);width:12px;"></div>
+              <div class="shelf-book" style="background:var(--cyan-dim);width:6px;"></div>
+              <div class="shelf-book" style="background:var(--amber);width:10px;"></div>
+              <div class="shelf-book" style="background:#8b5cf6;width:7px;"></div>
+              <div class="shelf-book" style="background:var(--pink);width:9px;"></div>
+              <div class="shelf-book" style="background:var(--blue);width:11px;"></div>
+            </div>
+            <div class="shelf-base"></div>
+            <div class="shelf-label" data-zh="点击浏览 →" data-en="browse →">点击浏览 →</div>
+          </div>
+        </div>
+
+        <!-- 番茄钟 -->
+        <div class="panel-section pomodoro-panel" id="pomodoro-panel">
+          <div class="panel-section-title">
+            <span class="panel-icon">⏱</span> TIMER
+          </div>
+          <div class="pomodoro">
+            <div class="pomo-display" id="pomo-display">25:00</div>
+            <div class="pomo-controls">
+              <button class="pomo-btn" onclick="pomoStart()">▶</button>
+              <button class="pomo-btn" onclick="pomoPause()">⏸</button>
+              <button class="pomo-btn" onclick="pomoReset()">⟲</button>
+            </div>
+            <div class="pomo-status" id="pomo-status">IDLE</div>
+          </div>
+        </div>
+
+      </div> <!-- /panel-right -->
+
+    </div> <!-- /cockpit-body -->
+
+    <!-- ===== 底部栏 ===== -->
+    <div class="panel panel-bottom">
+      <div class="bottom-left">
+        <!-- 音乐播放栏 -->
+        <div class="music-player">
+          <span class="music-icon">♫</span>
+          <span class="music-info" id="music-info">
+            <span class="music-title">no signal</span>
+            <span class="music-artist">---</span>
+          </span>
+          <div class="music-controls">
+            <button class="music-btn" onclick="musicPrev()">⏮</button>
+            <button class="music-btn" onclick="musicToggle()" id="music-play-btn">▶</button>
+            <button class="music-btn" onclick="musicNext()">⏭</button>
+          </div>
+          <div class="music-bar">
+            <div class="music-progress" id="music-progress"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-right">
+        <!-- 导航按钮 -->
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="navBack()" title="上一步">◀</button>
+          <button class="nav-btn" onclick="navForward()" title="下一步">▶</button>
+          <button class="nav-btn" onclick="openWindow('help')" title="?">?</button>
+          <button class="nav-btn exit-btn" onclick="enterZoneA()" title="回到房间">⏏</button>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /cockpit -->
+</div> <!-- /zone-b -->
+
+<!-- Lightbox（画廊大图） -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- 页面切换的transition效果 -->
+<div class="transition-overlay" id="transition-overlay">
+  <div class="glitch-lines">
+    <div class="glitch-line"></div>
+    <div class="glitch-line"></div>
+    <div class="glitch-line"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
